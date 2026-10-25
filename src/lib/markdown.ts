@@ -367,7 +367,7 @@ export function buildContentIndex(
             },
           };
           if (result.foreign) {
-            const label = ` (${result.target.locale === 'zh' ? '中文' : 'English'})`;
+            const label = ` (${messages[document.target.locale].content.languageNames[result.target.locale]})`;
             if (mode === 'wiki')
               node.data.hChildren = [
                 { type: 'text', value: `${node.data.alias ?? node.value}${label}` },

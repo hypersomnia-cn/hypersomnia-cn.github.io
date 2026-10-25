@@ -1,10 +1,9 @@
-import { contentPath } from '../../src/lib/content-root';
+import { fixtureScale, fixtureArticleBody } from '../fixtures/content';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { stringify } from 'yaml';
-import { readScales } from '../../src/lib/content';
 import { plainMarkdown } from '../../src/lib/markdown-parser';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
@@ -18,7 +17,7 @@ import { renderDocument } from '../../src/lib/markdown-render';
 
 let root: string;
 function fixtureIndex() {
-  const scales = readScales().map((scale) => ({
+  const scales = [fixtureScale].map((scale) => ({
     ...scale,
     descriptionMarkdown: { zh: 'Test description', en: 'Test description' },
   }));
@@ -48,22 +47,22 @@ function write(
 describe('Markdown content engine', () => {
   it('uses the same reference resolver for YAML descriptions and indexes every displaying page', () => {
     write('alpha');
-    const scales = readScales().map((scale) => ({
+    const scales = [fixtureScale].map((scale) => ({
       ...scale,
       descriptionMarkdown: {
-        zh: scale.id === 'ihss' ? '用于评估[[wiki:alpha|相关症状]]。' : 'Test description',
+        zh: scale.id === 'fixture' ? '用于评估[[wiki:alpha|相关症状]]。' : 'Test description',
         en: 'Test description',
       },
     }));
     const index = buildContentIndex(root, scales);
-    const fragment = index.fragments.get('page:scales:zh/ihss')!;
+    const fragment = index.fragments.get('page:scales:zh/fixture')!;
     const html = renderToStaticMarkup(renderDocument(fragment, true));
     expect(html).toContain('/wiki/alpha/');
     expect(html).toContain('相关症状</a>');
     expect(html).not.toContain('<p');
     expect(index.backlinks.get('wiki:alpha:zh')?.map((page) => page.key)).toEqual([
       'page:scales:zh',
-      'scales:ihss:zh',
+      'scales:fixture:zh',
     ]);
     expect(plainMarkdown('用于评估[[特发性睡眠增多]]相关症状。')).toBe(
       '用于评估特发性睡眠增多相关症状。',
@@ -77,31 +76,29 @@ describe('Markdown content engine', () => {
       /description.zh.*Missing or unpublished target/s,
     );
   });
-  it('renders the real IH sample, merges references, and preserves every return link', () => {
-    const sample = fs.readFileSync(contentPath('wiki', '特发性睡眠增多.md'), 'utf8');
-    fs.cpSync(contentPath('wiki'), path.join(root, 'content/wiki'), { recursive: true });
-    const document = fixtureIndex().documents.find(
-      (item) => item.metadata.id === 'idiopathic-hypersomnia',
-    )!;
+  it('merges fixture references and preserves repeated citation return links', () => {
+    const sample = fixtureArticleBody;
+    write('fixture-article', sample);
+    const document = fixtureIndex().documents[0];
     const html = renderToStaticMarkup(renderDocument(document));
-    expect(document.target.headings.some((heading) => heading.title === '诊断')).toBe(true);
-    expect(html).toContain('id="heading-诊断"');
+    expect(document.target.headings.some((heading) => heading.title === '测试章节')).toBe(true);
+    expect(html).toContain('id="heading-测试章节"');
     expect(html).toContain('<table>');
     expect(html.match(/>参考文献<\/h2>/g)).toHaveLength(1);
     const references = [...sample.matchAll(/^\[\^([^\]]+)\]:/gm)].map((match) => match[1]);
     expect(html.match(/id="source-fn-[^"]+"/g)).toHaveLength(references.length);
     for (const reference of references) expect(html).toContain(`id="source-fn-${reference}"`);
     const calls = [...html.matchAll(/id="(source-fnref-[^"]+)"/g)].map((match) => match[1]);
-    expect(calls.length).toBeGreaterThan(6);
+    expect(calls.length).toBe(3);
     for (const call of calls) expect(html).toContain(`href="#${call}"`);
     expect(html).not.toContain('<h1');
   });
 
   it('resolves cyclic wiki/blog links, aliases, file links and scale targets in two passes', () => {
-    write('alpha', '[[另一个#症状|查看症状]]\n\n[同一页](../blog/beta.md)\n\n[[scales:ess]]');
+    write('alpha', '[[另一个#症状|查看症状]]\n\n[同一页](../blog/beta.md)\n\n[[scales:fixture]]');
     write(
       'beta',
-      '## 症状\n\n[[wiki:alpha]]\n\n[^one]: [量表](/zh/scales/ess/)\n\n引用[^one]',
+      '## 症状\n\n[[wiki:alpha]]\n\n[^one]: [量表](/zh/scales/fixture/)\n\n引用[^one]',
       { aliases: ['另一个'], published: '2026-10-12' },
       'blog',
     );
@@ -113,7 +110,7 @@ describe('Markdown content engine', () => {
     expect(index.backlinks.get('blog:beta:zh')?.map((page) => page.identity)).toEqual([
       'wiki:alpha',
     ]);
-    expect(index.backlinks.get('scales:ess:zh')).toHaveLength(2);
+    expect(index.backlinks.get('scales:fixture:zh')).toHaveLength(2);
     expect(index.backlinks.get('wiki:alpha:zh')).toHaveLength(1);
   });
 

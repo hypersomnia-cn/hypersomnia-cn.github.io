@@ -15,10 +15,12 @@
     "relatedLinks": "Related links",
     "scaleTitle": "{name} ({abbreviation})",
     "scales": "Questionnaires",
-    "scalesDescription": "Includes the Epworth Sleepiness Scale (ESS), Idiopathic Hypersomnia Severity Scale (IHSS), Fatigue Severity Scale (FSS), and Pittsburgh Sleep Quality Index (PSQI).",
+    "scalesDescription": "Includes questionnaires such as the Epworth Sleepiness Scale (ESS), Idiopathic Hypersomnia Severity Scale (IHSS), Fatigue Severity Scale (FSS), and Pittsburgh Sleep Quality Index (PSQI).",
     "blogDescription": "Browse published blog articles.",
     "wikiDescription": "Read articles and references on central hypersomnolence.",
-    "browse": "Browse collection"
+    "browse": "Browse collection",
+    "navigation": "Site navigation",
+    "contentRepository": "Content repository on GitHub"
   },
   "assessment": {
     "all": "All questionnaires",
@@ -57,6 +59,11 @@
     "otherCollection": "Browse the Chinese collection",
     "blog": "Blog",
     "backReference": "Back to content",
-    "missingTranslation": "This article has no Chinese translation"
+    "missingTranslation": "This article has no Chinese translation",
+    "publishedCount": "{count, plural, one {# published article} other {# published articles}}",
+    "languageNames": {
+      "zh": "中文",
+      "en": "English"
+    }
   }
 }

@@ -28,6 +28,17 @@ describe('localization', () => {
     const t = createTranslator({ locale: 'en', messages: messages.en, namespace: 'assessment' });
     expect(t(code)).toBe('Please provide a valid answer.');
   });
+  it('formats published article counts in both locales', () => {
+    for (const locale of ['zh', 'en'] as const) {
+      const t = createTranslator({ locale, messages: messages[locale], namespace: 'content' });
+      for (const count of [0, 1, 2])
+        expect(t('publishedCount', { count })).toBe(
+          locale === 'zh'
+            ? `已发布 ${count} 篇文章`
+            : `${count} published ${count === 1 ? 'article' : 'articles'}`,
+        );
+    }
+  });
   it('accepts only configured locales', () => {
     expect(isLocale('en')).toBe(true);
     expect(isLocale('zh')).toBe(true);

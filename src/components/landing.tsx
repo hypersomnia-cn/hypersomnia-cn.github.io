@@ -3,9 +3,11 @@ import type { Language } from '@/lib/schema';
 import { messages } from '@/i18n/messages';
 import { localizedPath } from '@/i18n/paths';
 import { contentDocuments } from '@/lib/markdown';
+import { createTranslator } from 'next-intl';
 
 export function Landing({ locale }: { locale: Language }) {
   const { site, content } = messages[locale];
+  const t = createTranslator({ locale, messages: messages[locale], namespace: 'content' });
   const sections = [
     { id: 'scales', title: site.scales, description: site.scalesDescription },
     { id: 'blog', title: content.blog, description: site.blogDescription },
@@ -34,11 +36,7 @@ export function Landing({ locale }: { locale: Language }) {
               <p className="card-description">{description}</p>
               {count !== null && (
                 <p className="collection-status">
-                  {count === 0
-                    ? content.empty
-                    : locale === 'zh'
-                      ? `已发布 ${count} 篇文章`
-                      : `${count} published ${count === 1 ? 'article' : 'articles'}`}
+                  {count === 0 ? content.empty : t('publishedCount', { count })}
                 </p>
               )}
               <span className="collection-action" aria-hidden="true">

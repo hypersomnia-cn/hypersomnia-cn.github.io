@@ -258,7 +258,9 @@ export function Assessment({
               <li key={page.key}>
                 <Link href={page.route} prefetch={false}>
                   {page.title}
-                  {page.locale !== lang ? ` (${page.locale === 'zh' ? '中文' : 'English'})` : ''}
+                  {page.locale !== lang
+                    ? ` (${tContent(page.locale === 'zh' ? 'languageNames.zh' : 'languageNames.en')})`
+                    : ''}
                 </Link>
               </li>
             ))}

@@ -17,7 +17,9 @@ export function Backlinks({ pageKey, locale }: { pageKey: string; locale: Langua
           <li key={target.key}>
             <Link href={target.route} prefetch={false}>
               {target.title}
-              {target.locale !== locale ? ` (${target.locale === 'zh' ? '中文' : 'English'})` : ''}
+              {target.locale !== locale
+                ? ` (${messages[locale].content.languageNames[target.locale]})`
+                : ''}
             </Link>
           </li>
         ))}

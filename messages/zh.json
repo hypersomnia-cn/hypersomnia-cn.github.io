@@ -15,10 +15,12 @@
     "relatedLinks": "相关链接",
     "scaleTitle": "{name}（{abbreviation}）",
     "scales": "量表",
-    "scalesDescription": "包含 Epworth 嗜睡量表（ESS）、特发性睡眠增多严重程度量表（IHSS）、疲劳严重度量表（FSS）和匹兹堡睡眠质量指数（PSQI）。",
+    "scalesDescription": "包含 Epworth 嗜睡量表（ESS）、特发性睡眠增多严重程度量表（IHSS）、疲劳严重度量表（FSS）和匹兹堡睡眠质量指数（PSQI）等量表。",
     "blogDescription": "浏览已发布的博客文章。",
     "wikiDescription": "按条目查阅中枢嗜睡相关资料及参考来源。",
-    "browse": "查看栏目"
+    "browse": "查看栏目",
+    "navigation": "网站导航",
+    "contentRepository": "GitHub 内容仓库"
   },
   "assessment": {
     "all": "全部量表",
@@ -57,6 +59,8 @@
     "otherCollection": "查看英文栏目",
     "blog": "博客",
     "backReference": "返回正文",
-    "missingTranslation": "本文暂无英文版本"
+    "missingTranslation": "本文暂无英文版本",
+    "publishedCount": "已发布 {count} 篇文章",
+    "languageNames": { "zh": "中文", "en": "English" }
   }
 }

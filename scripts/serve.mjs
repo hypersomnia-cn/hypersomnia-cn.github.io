@@ -1,7 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-const root = path.resolve('out');
+const root = path.resolve(process.env.IH_E2E_FIXTURE === '1' ? '.local/e2e-out' : 'out');
 const base = process.env.NEXT_PUBLIC_BASE_PATH || '';
 const port = Number(process.env.PORT || 4173);
 const types = {

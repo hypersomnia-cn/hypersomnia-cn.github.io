@@ -5,6 +5,7 @@ if (basePath && (!basePath.startsWith('/') || basePath.endsWith('/'))) {
 }
 const config: NextConfig = {
   output: 'export',
+  distDir: process.env.IH_E2E_FIXTURE === '1' ? '.local/e2e-out' : '.next',
   trailingSlash: true,
   basePath,
   images: { unoptimized: true },
