@@ -20,7 +20,9 @@ export const fixtureScale: Scale = {
   scoreLabel: localized('总分', 'Total'),
   disclaimer: localized('测试说明', 'Test notice'),
   interpretationNote: localized('测试解释', 'Test interpretation'),
-  sources: [{ title: localized('测试来源', 'Test source'), url: 'https://example.test/source' }],
+  sources: [
+    { title: localized('测试来源', 'Test source'), url: 'https://references.example.test/source' },
+  ],
   sections: [
     {
       id: 'main',
@@ -64,8 +66,8 @@ export const fixtureArticleBody = `## 测试章节
 
 以下来源用于测试。
 
-[^first]: [第一来源](https://example.test/first)
-[^second]: [第二来源](https://example.test/second)
+[^first]: [第一来源](https://references.example.test/first)
+[^second]: [第二来源](https://references.example.test/second)
 `;
 
 export const fixtureArticles = [

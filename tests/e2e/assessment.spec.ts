@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { readScaleIds } from '../../src/lib/content';
+import { readScale, readScaleIds } from '../../src/lib/content';
 
 test('root opens in Chinese with three working collection links', async ({ page }) => {
   await page.goto('./');
@@ -35,6 +35,7 @@ test('home lists scales in editorial catalog order', async ({ page }) => {
 test('ESS independent flow, missing answers, bilingual results, reset and privacy', async ({
   page,
 }) => {
+  const zeroScoreBand = readScale('ess').bands.find(({ min, max }) => min <= 0 && max >= 0)!;
   const writes: string[] = [];
   page.on('request', (r) => {
     if (!['GET', 'HEAD'].includes(r.method())) writes.push(r.url());
@@ -53,10 +54,13 @@ test('ESS independent flow, missing answers, bilingual results, reset and privac
   await page.getByRole('button', { name: 'View results' }).click();
   await expect(page.getByTestId('score')).toHaveText('0');
   await expect(
-    page.getByRole('heading', { name: 'Lower normal daytime sleepiness' }),
+    page.getByRole('heading', { name: zeroScoreBand.title.en, exact: true }),
   ).toBeVisible();
   await page.getByRole('button', { name: '切换为中文' }).click();
   await expect(page.getByTestId('score')).toHaveText('0');
+  await expect(
+    page.getByRole('heading', { name: zeroScoreBand.title.zh, exact: true }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Switch to English' }).click();
   await page.getByRole('button', { name: 'Edit answers' }).click();
   await page.locator('fieldset').first().locator('input[type=radio]').last().check();
