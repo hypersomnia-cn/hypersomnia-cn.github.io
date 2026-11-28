@@ -1,0 +1,178 @@
+schemaVersion: 1
+id: psqi
+abbreviation: PSQI
+title: { zh: Test psqi, en: Test psqi }
+itemCount: 19
+description: { zh: Test description, en: Test description }
+instructions: { zh: 选择答案, en: Choose an answer }
+recall: { zh: 今天, en: Today }
+duration: { zh: 一分钟, en: One minute }
+contentVersion: 1.0.0
+scoringVersion: 1.0.0
+sourceVersion: fixture
+calculator: psqi
+range: [0, 21]
+scoreLabel: { zh: 总分, en: Total }
+disclaimer: { zh: 测试说明, en: Test notice }
+interpretationNote: { zh: 测试解释, en: Test interpretation }
+sources:
+  - title: { zh: 测试来源, en: Test source }
+    url: https://references.example.test/source
+sections:
+  - id: main
+    title: { zh: Test questions, en: Test questions }
+    questions:
+      - id: q1
+        label: { zh: Bedtime, en: Bedtime }
+        type: time
+        required: true
+        scored: true
+      - id: q2
+        label: { zh: Sleep latency, en: Sleep latency }
+        type: number
+        required: true
+        scored: true
+        min: 0
+        max: 1440
+        step: 1
+      - id: q3
+        label: { zh: Rise time, en: Rise time }
+        type: time
+        required: true
+        scored: true
+      - id: q4
+        label: { zh: Sleep hours, en: Sleep hours }
+        type: number
+        required: true
+        scored: true
+        min: 0
+        max: 24
+        step: 0.01
+      - id: q5a
+        label: { zh: Test question q5a, en: Test question q5a }
+        type: choice
+        required: true
+        scored: true
+        options:
+          &frequency [
+            { id: '0', label: { zh: Option 0, en: Option 0 }, score: 0 },
+            { id: '1', label: { zh: Option 1, en: Option 1 }, score: 1 },
+            { id: '2', label: { zh: Option 2, en: Option 2 }, score: 2 },
+            { id: '3', label: { zh: Option 3, en: Option 3 }, score: 3 },
+          ]
+      - id: q5b
+        label: { zh: Test question q5b, en: Test question q5b }
+        type: choice
+        required: true
+        scored: true
+        options: *frequency
+      - id: q5c
+        label: { zh: Test question q5c, en: Test question q5c }
+        type: choice
+        required: true
+        scored: true
+        options: *frequency
+      - id: q5d
+        label: { zh: Test question q5d, en: Test question q5d }
+        type: choice
+        required: true
+        scored: true
+        options: *frequency
+      - id: q5e
+        label: { zh: Test question q5e, en: Test question q5e }
+        type: choice
+        required: true
+        scored: true
+        options: *frequency
+      - id: q5f
+        label: { zh: Test question q5f, en: Test question q5f }
+        type: choice
+        required: true
+        scored: true
+        options: *frequency
+      - id: q5g
+        label: { zh: Test question q5g, en: Test question q5g }
+        type: choice
+        required: true
+        scored: true
+        options: *frequency
+      - id: q5h
+        label: { zh: Test question q5h, en: Test question q5h }
+        type: choice
+        required: true
+        scored: true
+        options: *frequency
+      - id: q5i
+        label: { zh: Test question q5i, en: Test question q5i }
+        type: choice
+        required: true
+        scored: true
+        options: *frequency
+      - id: q5j
+        label: { zh: Test question q5j, en: Test question q5j }
+        type: choice
+        required: false
+        scored: true
+        options: *frequency
+      - id: q5j_text
+        label: { zh: Other cause, en: Other cause }
+        type: text
+        required: false
+        scored: false
+      - id: q6
+        label: { zh: Test question q6, en: Test question q6 }
+        type: choice
+        required: true
+        scored: true
+        options: *frequency
+      - id: q7
+        label: { zh: Test question q7, en: Test question q7 }
+        type: choice
+        required: true
+        scored: true
+        options: *frequency
+      - id: q8
+        label: { zh: Test question q8, en: Test question q8 }
+        type: choice
+        required: true
+        scored: true
+        options: *frequency
+      - id: q9
+        label: { zh: Test question q9, en: Test question q9 }
+        type: choice
+        required: true
+        scored: true
+        options: *frequency
+      - id: q10a
+        label: { zh: Test question q10a, en: Test question q10a }
+        type: choice
+        required: false
+        scored: false
+        options: *frequency
+      - id: q10b
+        label: { zh: Test question q10b, en: Test question q10b }
+        type: choice
+        required: false
+        scored: false
+        options: *frequency
+bands:
+  - id: reference
+    min: 0
+    max: 5
+    title: { zh: reference, en: reference }
+    explanation: { zh: Test explanation, en: Test explanation }
+    advice: { zh: Test advice, en: Test advice }
+  - id: poor
+    min: 6
+    max: 21
+    title: { zh: poor, en: poor }
+    explanation: { zh: Test explanation, en: Test explanation }
+    advice: { zh: Test advice, en: Test advice }
+components:
+  quality: { zh: quality, en: quality }
+  latency: { zh: latency, en: latency }
+  duration: { zh: duration, en: duration }
+  efficiency: { zh: efficiency, en: efficiency }
+  disturbance: { zh: disturbance, en: disturbance }
+  medication: { zh: medication, en: medication }
+  daytime: { zh: daytime, en: daytime }

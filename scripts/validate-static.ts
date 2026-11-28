@@ -210,10 +210,16 @@ for (const file of ['index.html', '404.html']) {
 console.log(
   `Validated ${contentIndex.pages.length} localized pages, sitemap, entry and 404 for ${basePath || '/'} (${absoluteUrl('/')})`,
 );
+const fullScaleJsonBytes = Buffer.byteLength(JSON.stringify(readScales()));
+const summaryJsonBytes = Buffer.byteLength(JSON.stringify(readScaleSummaries()));
+assert(
+  summaryJsonBytes < fullScaleJsonBytes / 5,
+  'Scale summaries must be less than one fifth of full content',
+);
 console.log(
   JSON.stringify({
-    fullScaleJsonBytes: Buffer.byteLength(JSON.stringify(readScales())),
-    summaryJsonBytes: Buffer.byteLength(JSON.stringify(readScaleSummaries())),
+    fullScaleJsonBytes,
+    summaryJsonBytes,
     homeHtmlBytes: fs.statSync(path.join(root, 'zh/index.html')).size,
     homeRscBytes: fs.statSync(path.join(root, 'zh/index.txt')).size,
   }),

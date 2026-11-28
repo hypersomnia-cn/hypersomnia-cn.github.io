@@ -3,6 +3,20 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  unit:
+    name: Unit tests without content
+    runs-on: ubuntu-latest
+    env:
+      IH_CONTENT_DIR: ${{ github.workspace }}/.local/missing-content
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
   check:
     runs-on: ubuntu-latest
     strategy:
@@ -31,7 +45,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
+      - run: pnpm validate:content && pnpm validate:project && pnpm typecheck
       - run: pnpm format:check
       - run: pnpm build
       - run: pnpm validate:static

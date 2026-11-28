@@ -1,0 +1,61 @@
+schemaVersion: 1
+id: mean
+abbreviation: MEAN
+title: { zh: mean, en: mean }
+itemCount: 3
+description: { zh: Test description, en: Test description }
+instructions: { zh: 选择答案, en: Choose an answer }
+recall: { zh: 今天, en: Today }
+duration: { zh: 一分钟, en: One minute }
+contentVersion: 1.0.0
+scoringVersion: 1.0.0
+sourceVersion: fixture
+calculator: mean
+range: [1, 3]
+scoreLabel: { zh: 总分, en: Total }
+disclaimer: { zh: 测试说明, en: Test notice }
+interpretationNote: { zh: 测试解释, en: Test interpretation }
+sources:
+  - title: { zh: 测试来源, en: Test source }
+    url: https://references.example.test/source
+sections:
+  - id: main
+    title: { zh: test, en: test }
+    questions:
+      - id: q1
+        label: { zh: q1, en: q1 }
+        type: choice
+        required: true
+        scored: true
+        options:
+          &scores [
+            { id: a, label: { zh: '1', en: '1' }, score: 1 },
+            { id: b, label: { zh: '2', en: '2' }, score: 2 },
+            { id: c, label: { zh: '3', en: '3' }, score: 3 },
+          ]
+      - id: q2
+        label: { zh: q2, en: q2 }
+        type: choice
+        required: true
+        scored: true
+        options: *scores
+      - id: q3
+        label: { zh: q3, en: q3 }
+        type: choice
+        required: true
+        scored: true
+        options: *scores
+bands:
+  - id: low
+    min: 1
+    max: 2
+    title: { zh: low, en: low }
+    explanation: { zh: test, en: test }
+    advice: { zh: test, en: test }
+  - id: high
+    min: 2.01
+    max: 3
+    title: { zh: high, en: high }
+    explanation: { zh: test, en: test }
+    advice: { zh: test, en: test }
+totalRange: [3, 9]

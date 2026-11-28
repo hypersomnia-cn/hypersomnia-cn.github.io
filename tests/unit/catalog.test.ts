@@ -7,16 +7,18 @@ import { readScale, readScaleIds, readScales } from '../../src/lib/content';
 import { scaleSchema } from '../../src/lib/schema';
 import { score } from '../../src/lib/scoring';
 import { scaleFromPath } from '../../src/i18n/paths';
+import { testScale, testScalePath } from '../fixtures/scales';
 
-const reference = readScale('ess');
-const psqi = readScale('psqi');
+const reference = testScale('sum');
+const psqi = testScale('psqi');
 let root: string;
 let previous: string | undefined;
 function catalog(scales: string[], schemaVersion = 1) {
   fs.writeFileSync(path.join(root, 'scales/index.yaml'), stringify({ schemaVersion, scales }));
 }
 function definition(id: string) {
-  fs.writeFileSync(path.join(root, `scales/${id}.yaml`), stringify({ ...reference, id }));
+  const source = fs.readFileSync(testScalePath('sum'), 'utf8');
+  fs.writeFileSync(path.join(root, `scales/${id}.yaml`), source.replace(/^id: sum$/m, `id: ${id}`));
 }
 beforeEach(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'ih-catalog-'));
@@ -30,6 +32,22 @@ afterEach(() => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 describe('editorial scale catalog', () => {
+  it.each(['sum', 'mean', 'psqi'] as const)(
+    'loads the stored %s YAML through the production reader',
+    (id) => {
+      fs.copyFileSync(testScalePath(id), path.join(root, `scales/${id}.yaml`));
+      catalog([id]);
+      const source = testScale(id);
+      expect(readScale(id)).toEqual({ ...source, descriptionMarkdown: source.description });
+    },
+  );
+  it('reports the filename for malformed YAML and invalid definitions', () => {
+    catalog(['sum']);
+    fs.writeFileSync(path.join(root, 'scales/sum.yaml'), 'sections: [');
+    expect(() => readScale('sum')).toThrow('sum.yaml');
+    fs.writeFileSync(path.join(root, 'scales/sum.yaml'), stringify({ ...reference, bands: [] }));
+    expect(() => readScale('sum')).toThrow(/sum\.yaml[\s\S]*bands/);
+  });
   it('loads new IDs in the explicitly configured order, ignoring unlisted files', () => {
     definition('second');
     definition('first');
@@ -43,11 +61,11 @@ describe('editorial scale catalog', () => {
     expect(scaleFromPath('/zh/scales/second/')).toBe('second');
   });
   it('rejects duplicate IDs, paths, empty catalogs and unsupported versions', () => {
-    for (const ids of [['ess', 'ess'], ['../ess'], []]) {
+    for (const ids of [['sum', 'sum'], ['../sum'], []]) {
       catalog(ids);
       expect(() => readScaleIds()).toThrow();
     }
-    catalog(['ess'], 2);
+    catalog(['sum'], 2);
     expect(() => readScaleIds()).toThrow();
   });
   it('fails on missing definitions and mismatched IDs', () => {

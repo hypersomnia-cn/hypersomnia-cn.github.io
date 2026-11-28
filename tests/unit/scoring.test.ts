@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { readScale, readScales, readScaleIds } from '../../src/lib/content';
+import { testScale, testScales } from '../fixtures/scales';
 import { score, timeInBed, validateAnswers } from '../../src/lib/scoring';
 import { scaleSchema, type Answers, type Scale } from '../../src/lib/schema';
+
 function choices(s: Scale, highest = false): Answers {
   return Object.fromEntries(
     s.sections
@@ -10,53 +11,56 @@ function choices(s: Scale, highest = false): Answers {
       .map((q) => [q.id, highest ? q.options!.at(-1)!.id : q.options![0].id]),
   );
 }
-const psqi = readScale('psqi');
+const psqi = testScale('psqi');
 function sleep(extra: Answers = {}): Answers {
   return { ...choices(psqi), q1: '23:00', q2: '10', q3: '07:00', q4: '8', ...extra };
 }
-describe('content and score contracts', () => {
-  it('validates all catalog datasets', () =>
-    expect(readScales()).toHaveLength(readScaleIds().length));
-  for (const id of ['ess', 'ihss', 'fss']) {
-    const s = readScale(id);
-    it(`${id} minimum and maximum`, () => {
-      const low = score(s, choices(s));
-      const high = score(s, choices(s, true));
-      expect(low.mean ?? low.total).toBe(s.range[0]);
-      expect(high.mean ?? high.total).toBe(s.range[1]);
-    });
-    it(`${id} rejects missing and invalid answers`, () => {
-      const a = choices(s);
-      delete a.q1;
-      expect(() => score(s, a)).toThrow();
-      expect(() => score(s, { ...choices(s), q1: 'invalid' })).toThrow();
+
+describe('sum and mean scoring', () => {
+  it('validates all fixed test datasets', () => {
+    for (const scale of testScales()) expect(scaleSchema.safeParse(scale).success).toBe(true);
+  });
+  it.each([
+    ['a', 'a', 0, 'low'],
+    ['b', 'a', 1, 'low'],
+    ['a', 'b', 2, 'low'],
+    ['c', 'a', 3, 'high'],
+    ['b', 'b', 3, 'high'],
+    ['c', 'b', 5, 'high'],
+  ])('sums option scores for %s/%s to %i (%s)', (q1, q2, total, interpretationId) => {
+    expect(score(testScale('sum'), { q1, q2 })).toMatchObject({ total, interpretationId });
+  });
+  it('ignores an answered non-scoring field', () => {
+    const scale = testScale('sum');
+    expect(score(scale, { q1: 'b', q2: 'b', note: 'b' })).toEqual(
+      score(scale, { q1: 'b', q2: 'b' }),
+    );
+  });
+  for (const id of ['sum', 'mean'] as const) {
+    it(id + ' returns a language-independent code for missing and invalid answers', () => {
+      const scale = testScale(id);
+      const answers = choices(scale);
+      delete answers.q1;
+      expect(validateAnswers(scale, answers)).toEqual({ q1: 'invalid' });
+      expect(() => score(scale, answers)).toThrow('q1');
+      expect(validateAnswers(scale, { ...choices(scale), q1: 'invalid' })).toEqual({
+        q1: 'invalid',
+      });
+      expect(() => score(scale, { ...choices(scale), q1: 'invalid' })).toThrow('q1');
     });
   }
-  for (const id of ['ess', 'ihss']) {
-    const s = readScale(id);
-    for (const b of s.bands)
-      for (const n of [b.min, b.max])
-        it(`${id} boundary ${n}`, () => {
-          let remaining = n;
-          const a: Answers = {};
-          for (const q of s.sections.flatMap((x) => x.questions)) {
-            const o = q.options!.toReversed().find((o) => o.score <= remaining)!;
-            a[q.id] = o.id;
-            remaining -= o.score;
-          }
-          expect(remaining).toBe(0);
-          expect(score(s, a).interpretationId).toBe(b.id);
-        });
-  }
-  it('FSS preserves unrounded mean', () => {
-    const s = readScale('fss');
-    const r = score(s, { ...choices(s), q1: '2' });
-    expect(r.total).toBe(10);
-    expect(r.mean).toBe(10 / 9);
-    expect(r.mean!.toFixed(2)).toBe('1.11');
+  it.each([
+    ['a', 'a', 'a', 3, 1, 'low'],
+    ['b', 'a', 'a', 4, 4 / 3, 'low'],
+    ['c', 'c', 'c', 9, 3, 'high'],
+  ])('calculates the mean for %s/%s/%s', (q1, q2, q3, total, mean, interpretationId) => {
+    expect(score(testScale('mean'), { q1, q2, q3 })).toMatchObject({
+      total,
+      mean,
+      interpretationId,
+    });
   });
   it('rejects duplicate IDs, missing translations, bad scores and overlapping bands', () => {
-    const source = readScale('ess');
     for (const mutate of [
       (s: Scale) => {
         s.sections[0].questions[1].id = 'q1';
@@ -68,15 +72,16 @@ describe('content and score contracts', () => {
         s.sections[0].questions[0].options![0].score = 8;
       },
       (s: Scale) => {
-        s.bands[1].min = 5;
+        s.bands[1].min = 2;
       },
     ]) {
-      const copy = structuredClone(source);
+      const copy = testScale('sum');
       mutate(copy);
       expect(scaleSchema.safeParse(copy).success).toBe(false);
     }
   });
 });
+
 describe('PSQI independent manual cases', () => {
   it('crosses midnight without absolute-time error', () => {
     expect(timeInBed('23:30', '07:00')).toBe(7.5);
@@ -182,7 +187,7 @@ describe('PSQI independent manual cases', () => {
     );
   });
   it('accepts unselected optional radios represented as null', () =>
-    expect(score(psqi, sleep({ q5j: null, q10: null, q10a: null, q10b: null })).total).toBe(0));
+    expect(score(psqi, sleep({ q5j: null, q10a: null, q10b: null })).total).toBe(0));
   it('partner observations do not change score', () =>
     expect(score(psqi, sleep({ q10a: '3', q10b: '3' })).total).toBe(0));
   it('rejects impossible and malformed inputs', () => {

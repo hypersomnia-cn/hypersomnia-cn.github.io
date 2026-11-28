@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readScale } from '../../src/lib/content';
+import { testScale } from '../fixtures/scales';
 import { scaleSchema, type Scale } from '../../src/lib/schema';
 import { score, validateAnswers } from '../../src/lib/scoring';
 
@@ -24,7 +24,7 @@ describe('fixed content contracts', () => {
   ]) {
     for (const property of ['type', 'required', 'scored'] as const) {
       it(`rejects PSQI ${id} changed ${property}`, () => {
-        const s = readScale('psqi');
+        const s = testScale('psqi');
         const q = field(s, id);
         if (property === 'type') {
           q.type = 'text';
@@ -81,37 +81,37 @@ describe('fixed content contracts', () => {
       },
     ];
     for (const mutate of mutations) {
-      const s = readScale('psqi');
+      const s = testScale('psqi');
       mutate(s);
       expect(scaleSchema.safeParse(s).success).toBe(false);
     }
   });
-  it('requires the FSS total range', () => {
-    const s = readScale('fss');
+  it('requires the mean calculator total range to match possible totals', () => {
+    const s = testScale('mean');
     delete s.totalRange;
     expect(scaleSchema.safeParse(s).success).toBe(false);
-    s.totalRange = [9, 62];
+    s.totalRange = [3, 8];
     expect(scaleSchema.safeParse(s).success).toBe(false);
   });
   it('rejects mean bands that miss reachable scores', () => {
-    const s = readScale('fss');
+    const s = testScale('mean');
     s.bands = [
-      { ...s.bands[0], id: 'low', min: 1, max: 3 },
-      { ...s.bands[0], id: 'high', min: 4, max: 7 },
+      { ...s.bands[0], id: 'low', min: 1, max: 2 },
+      { ...s.bands[0], id: 'high', min: 2.5, max: 3 },
     ];
     expect(scaleSchema.safeParse(s).success).toBe(false);
   });
   it('allows a gap that contains no reachable mean', () => {
-    const s = readScale('fss');
+    const s = testScale('mean');
     s.bands = [
-      { ...s.bands[0], id: 'low', min: 1, max: 3 },
-      { ...s.bands[0], id: 'high', min: 3.01, max: 7 },
+      { ...s.bands[0], id: 'low', min: 1, max: 2 },
+      { ...s.bands[0], id: 'high', min: 2.01, max: 3 },
     ];
     expect(scaleSchema.safeParse(s).success).toBe(true);
   });
   it('reports empty bands as a validation error without throwing', () => {
-    for (const id of ['ess', 'psqi']) {
-      const s = readScale(id);
+    for (const id of ['sum', 'psqi'] as const) {
+      const s = testScale(id);
       s.bands = [];
       expect(() => scaleSchema.safeParse(s)).not.toThrow();
       const parsed = scaleSchema.safeParse(s);
@@ -123,27 +123,24 @@ describe('fixed content contracts', () => {
 });
 
 describe('scoring safety and compatibility', () => {
-  it('gives a unique interpretation for all 55 FSS means without rounding', () => {
-    const s = readScale('fss');
-    for (let total = 9; total <= 63; total++) {
-      let remaining = total - 9;
-      const answers = Object.fromEntries(
-        s.sections
-          .flatMap((x) => x.questions)
-          .map((q) => {
-            const extra = Math.min(6, remaining);
-            remaining -= extra;
-            return [q.id, String(1 + extra)];
-          }),
-      );
-      const result = score(s, answers);
-      expect(result.total).toBe(total);
-      expect(result.mean).toBe(total / 9);
-      expect(s.bands.filter((b) => result.mean! >= b.min && result.mean! <= b.max)).toHaveLength(1);
-    }
+  it('gives every combination a unique interpretation using the unrounded mean', () => {
+    const s = testScale('mean');
+    const ids = ['a', 'b', 'c'];
+    for (let a = 0; a < 3; a++)
+      for (let b = 0; b < 3; b++)
+        for (let c = 0; c < 3; c++) {
+          const result = score(s, { q1: ids[a], q2: ids[b], q3: ids[c] });
+          const total = a + b + c + 3;
+          expect(result.total).toBe(total);
+          expect(result.mean).toBe(total / 3);
+          expect(result.interpretationId).toBe(total <= 6 ? 'low' : 'high');
+          expect(
+            s.bands.filter((band) => result.mean! >= band.min && result.mean! <= band.max),
+          ).toHaveLength(1);
+        }
   });
   it('never silently scores a missing required choice as zero', () => {
-    const s = readScale('ess');
+    const s = testScale('sum');
     field(s, 'q1').required = false;
     const answers = Object.fromEntries(
       s.sections
@@ -154,7 +151,7 @@ describe('scoring safety and compatibility', () => {
     expect(() => score(s, answers)).toThrow();
   });
   it('keeps the existing acceptance of fractional sleep hours', () => {
-    const s = readScale('psqi');
+    const s = testScale('psqi');
     const answers = Object.fromEntries(
       s.sections
         .flatMap((x) => x.questions)

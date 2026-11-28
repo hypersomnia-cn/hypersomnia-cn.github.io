@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createTranslator } from 'next-intl';
 import { messages, isLocale } from '../../src/i18n/messages';
-import { readScale } from '../../src/lib/content';
-import { validateAnswers } from '../../src/lib/scoring';
 import { localizedPath, scaleFromPath } from '../../src/i18n/paths';
 describe('localization', () => {
   it('uses Chinese at the root and recognizes both current and legacy scale routes', () => {
@@ -22,11 +20,9 @@ describe('localization', () => {
       '特发性睡眠增多严重程度量表（IHSS）',
     );
   });
-  it('keeps validation language independent and translates codes in the UI', () => {
-    const code = validateAnswers(readScale('ess'), {}).q1;
-    expect(code).toBe('invalid');
+  it('translates validation codes in the UI', () => {
     const t = createTranslator({ locale: 'en', messages: messages.en, namespace: 'assessment' });
-    expect(t(code)).toBe('Please provide a valid answer.');
+    expect(t('invalid')).toBe('Please provide a valid answer.');
   });
   it('formats published article counts in both locales', () => {
     for (const locale of ['zh', 'en'] as const) {

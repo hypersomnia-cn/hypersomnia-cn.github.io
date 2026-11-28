@@ -7,10 +7,9 @@ import {
   subscribeDraft,
   updateDraft,
 } from '../../src/lib/assessment-draft';
-import { readScale } from '../../src/lib/content';
 beforeEach(() => activateAssessmentRoute(null));
 describe('in-memory assessment lifecycle', () => {
-  const scale = readScale('ess');
+  const scale = { id: 'example', contentVersion: '1', scoringVersion: '1' };
   it('preserves answers, errors and result when the logical scale stays the same', () => {
     initializeDraft(scale);
     const result = {
@@ -19,11 +18,11 @@ describe('in-memory assessment lifecycle', () => {
       scoringVersion: scale.scoringVersion,
       total: 0,
       components: {},
-      interpretationId: scale.bands[0].id,
+      interpretationId: 'low',
     };
     updateDraft(scale, { answers: { q1: '0' }, errors: { q2: 'invalid' }, result });
     const before = getAssessmentDraft();
-    activateAssessmentRoute('ess');
+    activateAssessmentRoute('example');
     expect(initializeDraft(scale)).toBe(before);
     expect(getServerDraft()).toBeNull();
   });
@@ -35,7 +34,7 @@ describe('in-memory assessment lifecycle', () => {
     expect(initializeDraft(scale).answers).toEqual({});
     updateDraft(scale, { answers: { q1: '0' } });
     expect(initializeDraft({ ...scale, scoringVersion: 'changed' }).answers).toEqual({});
-    activateAssessmentRoute('fss');
+    activateAssessmentRoute('other');
     expect(getAssessmentDraft()).toBeNull();
     updateDraft(scale, { answers: { q1: '3' } });
     expect(getAssessmentDraft()).toBeNull();

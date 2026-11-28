@@ -1,0 +1,68 @@
+schemaVersion: 1
+id: sum
+abbreviation: SUM
+title: { zh: sum, en: sum }
+itemCount: 2
+description: { zh: Test description, en: Test description }
+instructions: { zh: 选择答案, en: Choose an answer }
+recall: { zh: 今天, en: Today }
+duration: { zh: 一分钟, en: One minute }
+contentVersion: 1.0.0
+scoringVersion: 1.0.0
+sourceVersion: fixture
+calculator: sum
+range: [0, 5]
+scoreLabel: { zh: 总分, en: Total }
+disclaimer: { zh: 测试说明, en: Test notice }
+interpretationNote: { zh: 测试解释, en: Test interpretation }
+sources:
+  - title: { zh: 测试来源, en: Test source }
+    url: https://references.example.test/source
+sections:
+  - id: main
+    title: { zh: test, en: test }
+    questions:
+      - id: q1
+        label: { zh: q1, en: q1 }
+        type: choice
+        required: true
+        scored: true
+        options:
+          [
+            { id: a, label: { zh: '0', en: '0' }, score: 0 },
+            { id: b, label: { zh: '1', en: '1' }, score: 1 },
+            { id: c, label: { zh: '3', en: '3' }, score: 3 },
+          ]
+      - id: q2
+        label: { zh: q2, en: q2 }
+        type: choice
+        required: true
+        scored: true
+        options:
+          [
+            { id: a, label: { zh: '0', en: '0' }, score: 0 },
+            { id: b, label: { zh: '2', en: '2' }, score: 2 },
+          ]
+      - id: note
+        label: { zh: note, en: note }
+        type: choice
+        required: false
+        scored: false
+        options:
+          [
+            { id: a, label: { zh: '0', en: '0' }, score: 0 },
+            { id: b, label: { zh: '9', en: '9' }, score: 9 },
+          ]
+bands:
+  - id: low
+    min: 0
+    max: 2
+    title: { zh: low, en: low }
+    explanation: { zh: test, en: test }
+    advice: { zh: test, en: test }
+  - id: high
+    min: 3
+    max: 5
+    title: { zh: high, en: high }
+    explanation: { zh: test, en: test }
+    advice: { zh: test, en: test }
