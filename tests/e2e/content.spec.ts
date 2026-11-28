@@ -34,11 +34,19 @@ test('wiki navigation, missing translation, sources and narrow-screen tables', a
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('测试文章');
   await expect(page.getByRole('button', { name: 'Switch to English' })).toBeDisabled();
   await expect(page.getByText('本文暂无英文版本', { exact: false })).toBeVisible();
-  await page
-    .getByRole('navigation', { name: '文章目录' })
-    .getByRole('link', { name: '测试章节', exact: true })
-    .click();
+  const toc = page.getByRole('navigation', { name: '文章目录' });
+  const tocBox = await toc.boundingBox();
+  const bodyBox = await page.locator('.markdown-body').boundingBox();
+  expect(tocBox && bodyBox).toBeTruthy();
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    expect(tocBox!.x).toBeGreaterThanOrEqual(bodyBox!.x + bodyBox!.width);
+  } else {
+    expect(tocBox!.y).toBeLessThan(bodyBox!.y);
+  }
+  const sectionLink = toc.getByRole('link', { name: '测试章节', exact: true });
+  await sectionLink.click();
   await expect(page).toHaveURL(/#heading-/);
+  await expect(sectionLink).toHaveAttribute('aria-current', 'location');
   await page.locator('[data-footnote-ref]').first().focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#source-fn-first$/);

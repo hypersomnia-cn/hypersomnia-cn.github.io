@@ -10,6 +10,7 @@ const config: NextConfig = {
   basePath,
   images: { unoptimized: true },
   reactStrictMode: true,
+  agentRules: false,
   experimental: { globalNotFound: true },
 };
 export default config;

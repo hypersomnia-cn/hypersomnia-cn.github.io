@@ -5,6 +5,7 @@ import type { Language } from '@/lib/schema';
 import type { ContentKind } from '@/lib/markdown-schema';
 import { contentDocuments, getContentIndex, type ContentDocument } from '@/lib/markdown';
 import { renderDocument } from '@/lib/markdown-render';
+import { ContentToc } from './content-toc';
 
 export function Backlinks({ pageKey, locale }: { pageKey: string; locale: Language }) {
   const links = getContentIndex().backlinks.get(pageKey) ?? [];
@@ -71,12 +72,13 @@ export function ContentArticle({ document }: { document: ContentDocument }) {
   const { metadata, target, kind } = document;
   const t = messages[target.locale].content;
   const headings = target.headings.filter(({ depth }) => depth === 2 || depth === 3);
+  const hasToc = headings.length > 0;
   return (
-    <main id="main" className="content-page">
+    <main id="main" className={hasToc ? 'content-page content-page-with-toc' : 'content-page'}>
       <Link href={localizedPath(target.locale, `/${kind}/`)} prefetch={false}>
         {t[kind]}
       </Link>
-      <article>
+      <article className={hasToc ? 'content-article has-toc' : 'content-article'}>
         <header className="content-title">
           <h1>{metadata.title}</h1>
           {metadata.english_title && (
@@ -108,19 +110,10 @@ export function ContentArticle({ document }: { document: ContentDocument }) {
             </p>
           )}
         </header>
-        {headings.length > 0 && (
-          <nav className="content-toc" aria-label={t.toc}>
-            <h2>{t.toc}</h2>
-            <ul>
-              {headings.map((heading) => (
-                <li className={`toc-depth-${heading.depth}`} key={heading.id}>
-                  <a href={`#${heading.id}`}>{heading.title}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-        <div className="markdown-body">{renderDocument(document)}</div>
+        <div className="content-layout">
+          {hasToc && <ContentToc headings={headings} label={t.toc} />}
+          <div className="markdown-body">{renderDocument(document)}</div>
+        </div>
       </article>
       <Backlinks pageKey={target.key} locale={target.locale} />
     </main>
