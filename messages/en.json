@@ -64,6 +64,13 @@
     "languageNames": {
       "zh": "中文",
       "en": "English"
+    },
+    "alerts": {
+      "note": "Note",
+      "tip": "Tip",
+      "important": "Important",
+      "warning": "Warning",
+      "caution": "Caution"
     }
   }
 }

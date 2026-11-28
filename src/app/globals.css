@@ -196,6 +196,50 @@
   padding-left: 20px;
   color: var(--muted);
 }
+.markdown-alert {
+  margin: 18px 0;
+  padding: 14px 18px;
+  border-left: 4px solid var(--alert-color, var(--primary));
+  background: var(--alert-bg, #eef3ef);
+  border-radius: 6px;
+}
+.markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-weight: 600;
+  color: var(--alert-color, var(--primary));
+}
+.markdown-alert-title svg {
+  flex-shrink: 0;
+}
+.markdown-alert > p:not(.markdown-alert-title) {
+  margin: 8px 0;
+}
+.markdown-alert > :last-child {
+  margin-bottom: 0;
+}
+.markdown-alert-note {
+  --alert-color: #1f5f8b;
+  --alert-bg: #eef5fa;
+}
+.markdown-alert-tip {
+  --alert-color: #2c6e49;
+  --alert-bg: #edf6f0;
+}
+.markdown-alert-important {
+  --alert-color: #6b469c;
+  --alert-bg: #f4effa;
+}
+.markdown-alert-warning {
+  --alert-color: #9a5b13;
+  --alert-bg: #fcf4e8;
+}
+.markdown-alert-caution {
+  --alert-color: #b42318;
+  --alert-bg: #fdf1f0;
+}
 .markdown-body pre {
   overflow-x: auto;
   padding: 16px;

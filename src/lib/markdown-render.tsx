@@ -5,6 +5,7 @@ import rehypeReact from 'rehype-react';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import type { ReactNode, ComponentProps } from 'react';
 import type { Root, Element, ElementContent } from 'hast';
+import { Info, Lightbulb, MessageSquareWarning, OctagonAlert, TriangleAlert } from 'lucide-react';
 import { visit } from 'unist-util-visit';
 import { publicPath } from '../i18n/paths';
 import { messages } from '../i18n/messages';
@@ -38,6 +39,70 @@ function ArticleTable(props: ComponentProps<'table'>) {
       <table {...props} />
     </div>
   );
+}
+
+const ALERT_TYPES = ['note', 'tip', 'important', 'warning', 'caution'] as const;
+type AlertType = (typeof ALERT_TYPES)[number];
+const ALERT_MARKER = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\r?\n|$)/i;
+const ALERT_ICONS = {
+  note: Info,
+  tip: Lightbulb,
+  important: MessageSquareWarning,
+  warning: TriangleAlert,
+  caution: OctagonAlert,
+} satisfies Record<AlertType, typeof Info>;
+
+function ArticleDiv({
+  'data-alert': alertType,
+  alerts,
+  children,
+  ...props
+}: ComponentProps<'div'> & {
+  'data-alert'?: string;
+  alerts: Record<AlertType, string>;
+}) {
+  if (!alertType || !ALERT_TYPES.includes(alertType as AlertType)) {
+    return <div {...props}>{children}</div>;
+  }
+  const type = alertType as AlertType;
+  const Icon = ALERT_ICONS[type];
+  return (
+    <div {...props} className={`markdown-alert markdown-alert-${type}`} data-alert={type}>
+      <p className="markdown-alert-title">
+        <Icon size={16} aria-hidden="true" />
+        <span>{alerts[type]}</span>
+      </p>
+      {children}
+    </div>
+  );
+}
+
+function transformAlertBlockquotes(tree: Root) {
+  visit(tree, 'element', (node) => {
+    if (node.tagName !== 'blockquote') return;
+    const firstParagraphIndex = node.children.findIndex(
+      (child): child is Element => child.type === 'element' && child.tagName === 'p',
+    );
+    if (firstParagraphIndex < 0) return;
+    const firstParagraph = node.children[firstParagraphIndex] as Element;
+    const firstChild = firstParagraph.children[0];
+    if (firstChild?.type !== 'text') return;
+
+    const match = firstChild.value.match(ALERT_MARKER);
+    if (!match) return;
+
+    const alertType = match[1].toLowerCase() as AlertType;
+    firstChild.value = firstChild.value.slice(match[0].length);
+    if (!firstChild.value) {
+      firstParagraph.children.shift();
+    }
+    if (!firstParagraph.children.length) {
+      node.children.splice(firstParagraphIndex, 1);
+    }
+
+    node.tagName = 'div';
+    node.properties = { ...node.properties, dataAlert: alertType };
+  });
 }
 
 export function renderDocument(document: MarkdownSource, inline = false): ReactNode {
@@ -93,6 +158,7 @@ export function renderDocument(document: MarkdownSource, inline = false): ReactN
           );
         }
       });
+      if (!inline) transformAlertBlockquotes(tree);
       if (inline)
         tree.children = tree.children.flatMap((node) =>
           node.type === 'element' && node.tagName === 'p' ? node.children : [node],
@@ -105,13 +171,21 @@ export function renderDocument(document: MarkdownSource, inline = false): ReactN
         ...defaultSchema.attributes,
         '*': [...(defaultSchema.attributes?.['*'] ?? []), 'id'],
         a: [...(defaultSchema.attributes?.a ?? []), 'hrefLang'],
+        div: [...(defaultSchema.attributes?.div ?? []), 'dataAlert'],
       },
     })
     .use(rehypeReact, {
       Fragment,
       jsx,
       jsxs,
-      components: { a: ArticleLink, img: ArticleImage, table: ArticleTable },
+      components: {
+        a: ArticleLink,
+        img: ArticleImage,
+        table: ArticleTable,
+        div: (props: ComponentProps<'div'> & { 'data-alert'?: string }) => (
+          <ArticleDiv {...props} alerts={t.alerts} />
+        ),
+      },
     });
   // The AST contains generated prefixed IDs only; raw HTML is never parsed.
   const file = processor.runSync(copy);

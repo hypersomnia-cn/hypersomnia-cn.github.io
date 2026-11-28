@@ -227,4 +227,30 @@ describe('Markdown content engine', () => {
     expect(index.warnings).toHaveLength(1);
     expect(index.backlinks.get('wiki:beta:zh')).toBeUndefined();
   });
+
+  it('renders GitHub-style alert blockquotes with localized labels while preserving regular blockquotes', () => {
+    write(
+      'alpha',
+      '> [!CAUTION]\n> **严禁**随意使用。\n\n> [!NOTE]\n>\n> 普通说明。\n\n> 普通引用。',
+    );
+    write('alpha-en', '> [!CAUTION]\n> Do not misuse.', { language: 'en' }, 'wiki', 'alpha.en.md');
+    const index = fixtureIndex();
+    const zhDoc = index.documents.find((doc) => doc.metadata.id === 'alpha')!;
+    const enDoc = index.documents.find((doc) => doc.metadata.id === 'alpha-en')!;
+
+    const zhHtml = renderToStaticMarkup(renderDocument(zhDoc));
+    expect(zhHtml).toContain('class="markdown-alert markdown-alert-caution"');
+    expect(zhHtml).toContain('data-alert="caution"');
+    expect(zhHtml).toContain('<span>警示</span>');
+    expect(zhHtml).toContain('<strong>严禁</strong>随意使用。');
+    expect(zhHtml).not.toContain('[!CAUTION]');
+    expect(zhHtml).toContain('class="markdown-alert markdown-alert-note"');
+    expect(zhHtml).toContain('<span>说明</span>');
+    expect(zhHtml).toContain('<blockquote>');
+    expect(zhHtml).toContain('普通引用。');
+
+    const enHtml = renderToStaticMarkup(renderDocument(enDoc));
+    expect(enHtml).toContain('data-alert="caution"');
+    expect(enHtml).toContain('<span>Caution</span>');
+  });
 });
