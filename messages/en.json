@@ -72,5 +72,34 @@
       "warning": "Warning",
       "caution": "Caution"
     }
+  },
+  "wikiHome": {
+    "eyebrow": "Knowledge Base / Wiki",
+    "articleCount": "{count, plural, one {# article} other {# articles}}",
+    "searchLabel": "Search wiki articles",
+    "searchPlaceholder": "Search titles, abbreviations, medications, or article text...",
+    "bodyMatchLabel": "Matched in article",
+    "clearSearch": "Clear search",
+    "shortcutHint": "Ctrl K",
+    "categoriesHeading": "Browse by topic",
+    "categoryCount": "{count, plural, one {# article} other {# articles}}",
+    "categoryDisordersTitle": "Disorders & Differential",
+    "categoryDisordersDesc": "Idiopathic hypersomnia (IH), narcolepsy, KLS, and conditions commonly confused with them.",
+    "categorySymptomsTitle": "Symptoms",
+    "categorySymptomsDesc": "Excessive daytime sleepiness (EDS) and related clinical manifestations.",
+    "categoryAssessmentTitle": "Tests & Diagnosis",
+    "categoryAssessmentDesc": "Polysomnography (PSG), Multiple Sleep Latency Test (MSLT), and diagnostic criteria.",
+    "categoryMedicationsTitle": "Medications & Treatment",
+    "categoryMedicationsDesc": "Wake-promoting agents, nighttime therapies, clinical evidence, and regulatory status.",
+    "categoryResearchTitle": "Mechanisms & Research",
+    "categoryResearchDesc": "Pathophysiology hypotheses and investigational therapies such as orexin agonists.",
+    "directoryHeading": "All articles",
+    "filteredHeading": "Matching articles",
+    "resultCount": "Showing {shown} of {total}",
+    "allTags": "All",
+    "resetFilters": "Reset filters",
+    "noResultsTitle": "No matching articles",
+    "noResultsDescription": "Try another keyword or abbreviation, or reset filters to browse all entries.",
+    "showAllArticles": "Show all articles"
   }
 }

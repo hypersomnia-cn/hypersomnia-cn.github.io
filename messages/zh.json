@@ -69,5 +69,34 @@
       "warning": "注意",
       "caution": "警示"
     }
+  },
+  "wikiHome": {
+    "eyebrow": "知识库 / Wiki",
+    "articleCount": "共 {count} 篇词条",
+    "searchLabel": "搜索知识库词条",
+    "searchPlaceholder": "搜索标题、缩写、药物或正文内容（如 IH、睡醉、GABA）...",
+    "bodyMatchLabel": "正文匹配",
+    "clearSearch": "清除搜索",
+    "shortcutHint": "Ctrl K",
+    "categoriesHeading": "按主题浏览",
+    "categoryCount": "{count} 篇",
+    "categoryDisordersTitle": "疾病与鉴别",
+    "categoryDisordersDesc": "特发性睡眠增多（IH）、发作性睡病、KLS 及常见易混淆睡眠障碍。",
+    "categorySymptomsTitle": "症状与表现",
+    "categorySymptomsDesc": "日间过度嗜睡（EDS）等核心临床表现与日常影响。",
+    "categoryAssessmentTitle": "检查与诊断",
+    "categoryAssessmentDesc": "多导睡眠监测（PSG）、多次睡眠潜伏期试验（MSLT）与诊断流程。",
+    "categoryMedicationsTitle": "药物与治疗",
+    "categoryMedicationsDesc": "促醒药物、夜间调节药物、临床证据及国内上市与管制情况。",
+    "categoryResearchTitle": "机制与前沿研究",
+    "categoryResearchDesc": "GABA-A 受体增强假说、食欲素受体激动剂等发病机制与在研进展。",
+    "directoryHeading": "全部词条",
+    "filteredHeading": "筛选结果",
+    "resultCount": "显示 {shown} / {total} 篇",
+    "allTags": "全部",
+    "resetFilters": "重置筛选",
+    "noResultsTitle": "未找到匹配的词条",
+    "noResultsDescription": "可以尝试更换关键词、英文缩写，或清除筛选条件浏览全部内容。",
+    "showAllArticles": "查看全部词条"
   }
 }

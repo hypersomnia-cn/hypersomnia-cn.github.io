@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { isLocale } from '@/i18n/messages';
-import { ContentList } from '@/components/content-pages';
+import { WikiHome } from '@/components/wiki-home';
 import { contentPageMetadata, getContentIndex } from '@/lib/markdown';
 type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props) {
@@ -13,5 +13,5 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return <ContentList kind="wiki" locale={locale} />;
+  return <WikiHome locale={locale} />;
 }
